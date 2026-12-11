@@ -6,3 +6,4 @@ node_modules/
 .coverage
 htmlcov/
 *.log.tmp
+.env

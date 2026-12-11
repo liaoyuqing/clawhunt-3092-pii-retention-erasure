@@ -93,6 +93,17 @@ Python 3.11+，PostgreSQL 16。依赖见 requirements.txt，不引入任何向�
 
     真实输出见 evidence/03-daily-task.log：applications=2、appointments=1、attachments=2。
 
+## 本地复现（Docker Compose）
+
+    cp .env.example .env        # 填入本地开发口令（.env 已被 .gitignore 忽略）
+    docker compose up -d db
+    export TEST_DATABASE_URL="postgresql+psycopg://site:<本地口令>@localhost:5433/site_app"
+    export PII_HASH_PEPPER=test-pepper
+    export SITE_ADMIN_TOKEN=test-admin-token
+    .venv/Scripts/python -m pytest -v
+
+compose 只启动 postgres:16，端口只绑本机回环（见 docker-compose.yml）；测试在库内自建独立 schema 并在结束时 DROP CASCADE，不依赖宿主机已有 PostgreSQL，也不需要预先建表（conftest 会跑 alembic upgrade head）。Windows 下把 export 换成 set。
+
 ## 测试
 
     set TEST_DATABASE_URL=postgresql+psycopg://app_user:***@db-host:5432/site_test
@@ -107,7 +118,7 @@ Python 3.11+，PostgreSQL 16。依赖见 requirements.txt，不引入任何向�
 | AC | 用例 | 断言要点 |
 | --- | --- | --- |
 | AC1 已同步满 30 天的申请匿名化、application_no 保留 | tests/test_ac1_retention.py | 姓名=「已匿名」、mobile/wechat 为空、hash 已换、编号/产业方向/来源/时间不变；29 天不动；失败与重复满 12 个月才处理；预约 12 个月；重复执行不重复写日志；并发被锁跳过 |
-| AC2 附件在对象存储 mock 中被删除 | tests/test_ac2_attachment_purge.py | mock 中不再存在该 key、delete 调用记录匹配、附件行 deleted_at 置位、fields 含 attachment_keys；未到期主体的附件保留 |
+| AC2 附件在对象存储 mock 中被删除 | tests/test_ac2_attachment_purge.py | mock 中不再存在该 key、delete 调用记录匹配、附件行 deleted_at 置位、fields 含 attachments（只记字段名，不记对象键）；未到期主体的附件保留 |
 | AC3 未通过短信验证的删除申请被拒绝 | tests/test_ac3_erasure_request.py | 错误码 422 且 erasure 表 0 行；空验证码、过期、已使用均 422；通过后 201 pending；表中无明文手机号列；已签约会员 rejected 且提示会员数据中台；验证码限流 429；/privacy 入口存在 |
 | AC4 每条匿名化都有 purge_log 且字段一致 | tests/test_ac4_purge_log.py | 日志条数=匿名化主体数；fields 等于变更前后逐列比较的结果；附件字段只在真有附件时出现；后台 approve 写 reason=erasure_request 且带 erasure_request_id；reject 不写日志 |
 

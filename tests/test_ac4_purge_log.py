@@ -82,8 +82,8 @@ def test_attachment_field_is_only_recorded_when_an_attachment_existed(
         log.subject_no: sorted(log.fields)
         for log in session.scalars(select(SitePiiPurgeLog)).all()
     }
-    assert "attachment_keys" in logs[with_attachment.application_no]
-    assert "attachment_keys" not in logs[without_attachment.application_no]
+    assert "attachments" in logs[with_attachment.application_no]
+    assert "attachments" not in logs[without_attachment.application_no]
 
 
 def test_no_log_for_subject_within_retention(session, purge, make_application):

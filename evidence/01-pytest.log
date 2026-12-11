@@ -47,5 +47,5 @@ tests/test_schema_and_scheduler.py::test_two_new_privacy_tables_exist PASSED [ 9
 tests/test_schema_and_scheduler.py::test_purge_log_and_erasure_columns PASSED [ 97%]
 tests/test_schema_and_scheduler.py::test_scheduler_registers_one_daily_job PASSED [100%]
 
-============================= 34 passed in 35.11s =============================
+============================= 34 passed in 32.70s =============================
 EXIT_CODE=0

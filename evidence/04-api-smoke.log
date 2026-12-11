@@ -13,7 +13,7 @@ EXIT_CODE=0
 seeded application APP-SMOKE-1 mobile 13800002001
 GET /privacy -> 200 has_entry= True
 POST /api/site/privacy/erasure-requests (no valid code) -> 422 {'detail': {'code': 'sms_verification_failed', 'message': '短信验证码校验未通过，删除申请未创建'}}
-POST /api/site/privacy/erasure-requests (verified) -> 201 {'id': 'a6d6d8a1-cbb5-4b7d-8e81-fa4061c3db34', 'request_no': 'ER2026121142D6A7', 'status': 'pending', 'matched_subjects': 1, 'message': '删除申请已受理，内容管理员处理后将清理官网侧个人信息副本。'}
+POST /api/site/privacy/erasure-requests (verified) -> 201 {'id': 'ed95e2b2-6f0b-4d79-9d63-1cdb1098b93f', 'request_no': 'ER20261211436C40', 'status': 'pending', 'matched_subjects': 1, 'message': '删除申请已受理，内容管理员处理后将清理官网侧个人信息副本。'}
 GET /api/site-admin/privacy/erasure-requests (no token) -> 401
 GET /api/site-admin/privacy/erasure-requests (admin) -> 200 1
 POST .../resolve -> 200 done [{'subject_type': 'application', 'subject_no': 'APP-SMOKE-1', 'fields': ['contact_name', 'mobile', 'wechat_id', 'mobile_hash'], 'already_anonymized': False}]

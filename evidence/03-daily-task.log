@@ -30,15 +30,15 @@ EXIT_CODE=0
 }
 EXIT_CODE=0
 # ---- python scripts/verify_demo.py
-application APP-DEMO-1 name=已匿名 mobile=None wechat=None hash_len=64 industry=智能制造 source=website anonymized_at=2026-12-11 21:15:54.631771+08:00
+application APP-DEMO-1 name=已匿名 mobile=None wechat=None hash_len=64 industry=智能制造 source=website anonymized_at=2026-12-11 21:40:06.757150+08:00
 application APP-DEMO-2 name=李四 mobile=13800001002 wechat=wx_demo_2 hash_len=64 industry=数字经济 source=website anonymized_at=None
-application APP-DEMO-3 name=已匿名 mobile=None wechat=None hash_len=64 industry=生物医药 source=campaign anonymized_at=2026-12-11 21:15:54.631771+08:00
-appointment APT-DEMO-1 name=已匿名 mobile=None wechat=None anonymized_at=2026-12-11 21:15:54.631771+08:00
-attachment demo/APP-DEMO-1/offer.pdf deleted_at=2026-12-11 21:15:54.631771+08:00
-attachment demo/APP-DEMO-1/plan.pdf deleted_at=2026-12-11 21:15:54.631771+08:00
-purge_log application APP-DEMO-1 reason=retention_30d_synced fields=contact_name,mobile,wechat_id,mobile_hash,attachment_keys purged_at=2026-12-11T21:15:54.631771+08:00
-purge_log application APP-DEMO-3 reason=retention_12m_unsynced fields=contact_name,mobile,wechat_id,mobile_hash purged_at=2026-12-11T21:15:54.631771+08:00
-purge_log appointment APT-DEMO-1 reason=retention_12m_appointment fields=visitor_name,mobile,wechat_id,mobile_hash purged_at=2026-12-11T21:15:54.631771+08:00
+application APP-DEMO-3 name=已匿名 mobile=None wechat=None hash_len=64 industry=生物医药 source=campaign anonymized_at=2026-12-11 21:40:06.757150+08:00
+appointment APT-DEMO-1 name=已匿名 mobile=None wechat=None anonymized_at=2026-12-11 21:40:06.757150+08:00
+attachment demo/APP-DEMO-1/offer.pdf deleted_at=2026-12-11 21:40:06.757150+08:00
+attachment demo/APP-DEMO-1/plan.pdf deleted_at=2026-12-11 21:40:06.757150+08:00
+purge_log application APP-DEMO-1 reason=retention_30d_synced fields=contact_name,mobile,wechat_id,mobile_hash,attachments purged_at=2026-12-11T21:40:06.757150+08:00
+purge_log application APP-DEMO-3 reason=retention_12m_unsynced fields=contact_name,mobile,wechat_id,mobile_hash purged_at=2026-12-11T21:40:06.757150+08:00
+purge_log appointment APT-DEMO-1 reason=retention_12m_appointment fields=visitor_name,mobile,wechat_id,mobile_hash purged_at=2026-12-11T21:40:06.757150+08:00
 EXIT_CODE=0
 # ---- python -m app.cli purge-daily  (second run, must be a no-op)
 {

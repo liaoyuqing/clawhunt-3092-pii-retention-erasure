@@ -1,0 +1,16 @@
+# from-zero reproduction with docker compose (postgres:16) + full pytest
+# the database password is supplied through the shell environment; it is not printed here
+# ---- docker compose version
+Docker Compose version v5.8.1
+EXIT_CODE=0
+# ---- docker compose --progress quiet --project-name pii3092 up -d --wait db
+EXIT_CODE=0
+# ---- docker compose --project-name pii3092 ps --format '{{.Name}} {{.Image}} {{.Status}}'
+pii3092-db-1 postgres:16 Up 10 seconds (healthy)
+EXIT_CODE=0
+# ---- TEST_DATABASE_URL=<compose-postgres-dsn>  python -m pytest -q
+..................................                                       [100%]
+34 passed in 5.71s
+EXIT_CODE=0
+# ---- docker compose --progress quiet --project-name pii3092 down -v
+EXIT_CODE=0

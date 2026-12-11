@@ -29,7 +29,7 @@ def test_attachments_are_deleted_from_object_storage(session, storage, purge, ma
     assert len(rows) == 2
     assert all(item.deleted_at is not None for item in rows)
     log = session.scalars(select(SitePiiPurgeLog)).one()
-    assert "attachment_keys" in log.fields
+    assert "attachments" in log.fields
 
 
 def test_attachment_of_a_subject_within_retention_is_kept(session, storage, purge, make_application, make_attachment):

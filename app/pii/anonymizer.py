@@ -104,7 +104,9 @@ def anonymize_subject(
     after = {field: getattr(row, field) for field in tracked}
     changed = [field for field in tracked if before[field] != after[field]]
     if attachment_keys:
-        changed.append("attachment_keys")
+        # Only the logical field name is audited; object keys stay out of the log so a log
+        # reader cannot recover the storage path of a deleted attachment.
+        changed.append("attachments")
 
     log = SitePiiPurgeLog(
         org_id=row.org_id,
