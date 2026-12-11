@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>隐私与个人信息 · 会员空间平台官网</title>
+<style>
+  body { margin: 0; font-family: system-ui, "Microsoft YaHei", sans-serif; color: #1f2933; background: #f5f7fa; }
+  main { max-width: 640px; margin: 0 auto; padding: 40px 20px 64px; }
+  h1 { font-size: 26px; margin: 0 0 12px; }
+  h2 { font-size: 20px; margin: 28px 0 12px; }
+  p { line-height: 1.7; color: #52606d; }
+  form { background: #fff; border: 1px solid #e4e7eb; border-radius: 8px; padding: 20px; }
+  label { display: block; margin: 12px 0 6px; font-size: 14px; }
+  input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #cbd2d9; border-radius: 6px; font-size: 15px; }
+  .row { display: flex; gap: 10px; align-items: flex-end; }
+  .row input { flex: 1; }
+  button { padding: 10px 16px; border-radius: 6px; border: 1px solid #cbd2d9; background: #fff; cursor: pointer; font-size: 14px; }
+  button.primary { background: #1d4ed8; border-color: #1d4ed8; color: #fff; margin-top: 18px; width: 100%; }
+  #result { margin-top: 14px; font-size: 14px; }
+  #result.ok { color: #047857; }
+  #result.err { color: #b91c1c; }
+</style>
+</head>
+<body>
+<main>
+  <h1>隐私与个人信息</h1>
+  <p>你可以在这里行使个人信息删除权。提交手机号并通过短信验证码验证后，系统会生成一条删除申请，由内容管理员在后台核实并处理。官网侧只保留必要的统计信息（申请编号、产业方向、来源与时间）。</p>
+  <section id="erasure">
+    <h2>申请删除我的信息</h2>
+    <form id="erasure-form" novalidate>
+      <label for="mobile">手机号</label>
+      <input id="mobile" name="mobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="20" placeholder="请输入提交时使用的手机号" required>
+      <label for="sms-code">短信验证码</label>
+      <div class="row">
+        <input id="sms-code" name="code" inputmode="numeric" maxlength="8" placeholder="6 位验证码" required>
+        <button type="button" id="send-code">获取验证码</button>
+      </div>
+      <button type="submit" class="primary">申请删除我的信息</button>
+    </form>
+    <p id="result" role="status" aria-live="polite"></p>
+  </section>
+  <p>已签约会员的入会资料由会员数据中台统一管理，不在官网侧删除；提交后会提示转由会员数据中台处理。</p>
+</main>
+<script>
+(function () {
+  var form = document.getElementById('erasure-form');
+  var result = document.getElementById('result');
+  var sendButton = document.getElementById('send-code');
+  var challengeId = null;
+
+  function show(text, ok) {
+    result.textContent = text;
+    result.className = ok ? 'ok' : 'err';
+  }
+
+  function postJson(url, body) {
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (response) {
+      return response.json().then(function (data) {
+        return { status: response.status, data: data };
+      });
+    });
+  }
+
+  sendButton.addEventListener('click', function () {
+    var mobile = document.getElementById('mobile').value.trim();
+    if (!mobile) { show('请先填写手机号', false); return; }
+    postJson('/api/site/privacy/sms-codes', { mobile: mobile }).then(function (res) {
+      if (res.status === 202) {
+        challengeId = res.data.challenge_id;
+        show('验证码已发送，5 分钟内有效', true);
+      } else {
+        show('验证码发送失败，请稍后再试', false);
+      }
+    }).catch(function () { show('网络异常，请稍后再试', false); });
+  });
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var mobile = document.getElementById('mobile').value.trim();
+    var code = document.getElementById('sms-code').value.trim();
+    if (!mobile || !code) { show('请填写手机号和短信验证码', false); return; }
+    postJson('/api/site/privacy/erasure-requests', {
+      mobile: mobile, code: code, challenge_id: challengeId
+    }).then(function (res) {
+      if (res.status === 201) {
+        show(res.data.message + ' 受理编号：' + res.data.request_no, true);
+        form.reset();
+      } else {
+        var detail = res.data && res.data.detail;
+        var message = detail && detail.message ? detail.message : '提交失败，请检查验证码后重试';
+        show(message, false);
+      }
+    }).catch(function () { show('网络异常，请稍后再试', false); });
+  });
+})();
+</script>
+</body>
+</html>

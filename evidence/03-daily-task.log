@@ -1,0 +1,57 @@
+# note: local absolute paths, database URLs and credentials are redacted for publication
+# daily purge demo: seed fictional rows, run the scheduled task twice, verify before/after
+# ---- python scripts/pg_admin.py recreate pii3092_demo
+schema pii3092_demo recreated
+EXIT_CODE=0
+# ---- python -m alembic upgrade head
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001_site_baseline, baseline site application, appointment and attachment tables
+INFO  [alembic.runtime.migration] Running upgrade 0001_site_baseline -> 0002_pii_tables, add the two privacy tables: purge audit log and erasure requests
+EXIT_CODE=0
+# ---- python scripts/seed_demo.py
+seeded applications=3 appointments=1 attachments=2
+attachment_keys=demo/APP-DEMO-1/offer.pdf,demo/APP-DEMO-1/plan.pdf
+EXIT_CODE=0
+# ---- python -m app.cli purge-daily --mock-objects <two seeded keys>
+{
+  "task": "site-pii-daily-purge",
+  "report": {
+    "applications": 2,
+    "appointments": 1,
+    "attachments": 2,
+    "skipped_locked": false,
+    "reasons": {
+      "retention_12m_appointment": 1,
+      "retention_12m_unsynced": 1,
+      "retention_30d_synced": 1
+    }
+  }
+}
+EXIT_CODE=0
+# ---- python scripts/verify_demo.py
+application APP-DEMO-1 name=已匿名 mobile=None wechat=None hash_len=64 industry=智能制造 source=website anonymized_at=2026-12-11 21:15:54.631771+08:00
+application APP-DEMO-2 name=李四 mobile=13800001002 wechat=wx_demo_2 hash_len=64 industry=数字经济 source=website anonymized_at=None
+application APP-DEMO-3 name=已匿名 mobile=None wechat=None hash_len=64 industry=生物医药 source=campaign anonymized_at=2026-12-11 21:15:54.631771+08:00
+appointment APT-DEMO-1 name=已匿名 mobile=None wechat=None anonymized_at=2026-12-11 21:15:54.631771+08:00
+attachment demo/APP-DEMO-1/offer.pdf deleted_at=2026-12-11 21:15:54.631771+08:00
+attachment demo/APP-DEMO-1/plan.pdf deleted_at=2026-12-11 21:15:54.631771+08:00
+purge_log application APP-DEMO-1 reason=retention_30d_synced fields=contact_name,mobile,wechat_id,mobile_hash,attachment_keys purged_at=2026-12-11T21:15:54.631771+08:00
+purge_log application APP-DEMO-3 reason=retention_12m_unsynced fields=contact_name,mobile,wechat_id,mobile_hash purged_at=2026-12-11T21:15:54.631771+08:00
+purge_log appointment APT-DEMO-1 reason=retention_12m_appointment fields=visitor_name,mobile,wechat_id,mobile_hash purged_at=2026-12-11T21:15:54.631771+08:00
+EXIT_CODE=0
+# ---- python -m app.cli purge-daily  (second run, must be a no-op)
+{
+  "task": "site-pii-daily-purge",
+  "report": {
+    "applications": 0,
+    "appointments": 0,
+    "attachments": 0,
+    "skipped_locked": false,
+    "reasons": {}
+  }
+}
+EXIT_CODE=0
+# ---- python scripts/pg_admin.py drop pii3092_demo
+schema pii3092_demo dropd
+EXIT_CODE=0

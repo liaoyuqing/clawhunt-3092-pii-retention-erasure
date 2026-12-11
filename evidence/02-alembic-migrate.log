@@ -1,0 +1,111 @@
+# note: local absolute paths, database URLs and credentials are redacted for publication
+# migrate a fresh scratch schema from base to head, inspect it, then downgrade to base
+# ---- python scripts/pg_admin.py recreate pii3092_migrate
+schema pii3092_migrate recreated
+EXIT_CODE=0
+# ---- python -m alembic upgrade head
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001_site_baseline, baseline site application, appointment and attachment tables
+INFO  [alembic.runtime.migration] Running upgrade 0001_site_baseline -> 0002_pii_tables, add the two privacy tables: purge audit log and erasure requests
+EXIT_CODE=0
+# ---- python -m alembic current
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+0002_pii_tables (head)
+EXIT_CODE=0
+# ---- python -m alembic history
+0001_site_baseline -> 0002_pii_tables (head), add the two privacy tables: purge audit log and erasure requests
+<base> -> 0001_site_baseline, baseline site application, appointment and attachment tables
+EXIT_CODE=0
+# ---- python scripts/describe_schema.py
+schema=pii3092_migrate alembic_version=0002_pii_tables
+table alembic_version (1 columns)
+  version_num character varying nullable=NO
+table site_application (18 columns)
+  id uuid nullable=NO
+  org_id uuid nullable=YES
+  site_id uuid nullable=YES
+  created_at timestamp with time zone nullable=NO
+  created_by character varying nullable=YES
+  updated_at timestamp with time zone nullable=NO
+  deleted_at timestamp with time zone nullable=YES
+  application_no character varying nullable=NO
+  contact_name character varying nullable=YES
+  mobile character varying nullable=YES
+  mobile_hash character varying nullable=YES
+  wechat_id character varying nullable=YES
+  industry_direction character varying nullable=YES
+  source character varying nullable=YES
+  submitted_at timestamp with time zone nullable=NO
+  lead_sync_status character varying nullable=NO
+  synced_to_lead_at timestamp with time zone nullable=YES
+  anonymized_at timestamp with time zone nullable=YES
+table site_appointment (16 columns)
+  id uuid nullable=NO
+  org_id uuid nullable=YES
+  site_id uuid nullable=YES
+  created_at timestamp with time zone nullable=NO
+  created_by character varying nullable=YES
+  updated_at timestamp with time zone nullable=NO
+  deleted_at timestamp with time zone nullable=YES
+  appointment_no character varying nullable=NO
+  visitor_name character varying nullable=YES
+  mobile character varying nullable=YES
+  mobile_hash character varying nullable=YES
+  wechat_id character varying nullable=YES
+  industry_direction character varying nullable=YES
+  source character varying nullable=YES
+  visit_at timestamp with time zone nullable=NO
+  anonymized_at timestamp with time zone nullable=YES
+table site_attachment (8 columns)
+  id uuid nullable=NO
+  org_id uuid nullable=YES
+  application_id uuid nullable=NO
+  object_key character varying nullable=NO
+  file_name character varying nullable=NO
+  size_bytes integer nullable=NO
+  created_at timestamp with time zone nullable=NO
+  deleted_at timestamp with time zone nullable=YES
+table site_pii_purge_log (10 columns)
+  id uuid nullable=NO
+  org_id uuid nullable=YES
+  site_id uuid nullable=YES
+  subject_type character varying nullable=NO
+  subject_id uuid nullable=NO
+  subject_no character varying nullable=NO
+  fields jsonb nullable=NO
+  reason character varying nullable=NO
+  erasure_request_id uuid nullable=YES
+  purged_at timestamp with time zone nullable=NO
+table site_privacy_erasure_request (17 columns)
+  id uuid nullable=NO
+  org_id uuid nullable=YES
+  site_id uuid nullable=YES
+  request_no character varying nullable=NO
+  mobile_masked character varying nullable=NO
+  mobile_hash character varying nullable=NO
+  status character varying nullable=NO
+  subject_refs jsonb nullable=NO
+  member_scope boolean nullable=NO
+  resolution_note text nullable=YES
+  sms_verified_at timestamp with time zone nullable=NO
+  requested_at timestamp with time zone nullable=NO
+  resolved_at timestamp with time zone nullable=YES
+  resolved_by character varying nullable=YES
+  created_at timestamp with time zone nullable=NO
+  updated_at timestamp with time zone nullable=NO
+  deleted_at timestamp with time zone nullable=YES
+EXIT_CODE=0
+# ---- python -m alembic downgrade base
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 0002_pii_tables -> 0001_site_baseline, add the two privacy tables: purge audit log and erasure requests
+INFO  [alembic.runtime.migration] Running downgrade 0001_site_baseline -> , baseline site application, appointment and attachment tables
+EXIT_CODE=0
+# ---- python scripts/pg_admin.py tables pii3092_migrate  (after downgrade)
+schema pii3092_migrate tables: alembic_version
+EXIT_CODE=0
+# ---- python scripts/pg_admin.py drop pii3092_migrate
+schema pii3092_migrate dropd
+EXIT_CODE=0

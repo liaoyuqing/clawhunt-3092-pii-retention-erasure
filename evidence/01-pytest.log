@@ -1,0 +1,51 @@
+# note: local absolute paths, database URLs and credentials are redacted for publication
+# test run: python -m pytest -v  (from repo root; interpreter: .venv/Scripts/python.exe)
+# target: PostgreSQL 16, scratch schema pii3092_test created and dropped by the test fixture
+# credentials/pepper/admin token come from environment variables only and are not printed
+# ---- python -m pytest -v
+============================= test session starts =============================
+platform win32 -- Python 3.11.16, pytest-8.3.4, pluggy-1.7.0 -- <LOCAL_PATH>
+cachedir: .pytest_cache
+rootdir: <LOCAL_PATH>
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 34 items
+
+tests/test_ac1_retention.py::test_synced_31_days_application_is_anonymized_and_number_kept PASSED [  2%]
+tests/test_ac1_retention.py::test_synced_29_days_application_is_untouched PASSED [  5%]
+tests/test_ac1_retention.py::test_failed_sync_13_months_application_is_purged PASSED [  8%]
+tests/test_ac1_retention.py::test_failed_sync_11_months_application_is_untouched PASSED [ 11%]
+tests/test_ac1_retention.py::test_duplicate_application_older_than_12_months_is_purged PASSED [ 14%]
+tests/test_ac1_retention.py::test_never_synced_application_older_than_12_months_is_purged PASSED [ 17%]
+tests/test_ac1_retention.py::test_second_run_writes_no_duplicate_purge_log PASSED [ 20%]
+tests/test_ac1_retention.py::test_appointment_older_than_12_months_is_purged PASSED [ 23%]
+tests/test_ac1_retention.py::test_appointment_within_12_months_is_untouched PASSED [ 26%]
+tests/test_ac1_retention.py::test_concurrent_run_is_skipped_by_advisory_lock PASSED [ 29%]
+tests/test_ac2_attachment_purge.py::test_attachments_are_deleted_from_object_storage PASSED [ 32%]
+tests/test_ac2_attachment_purge.py::test_attachment_of_a_subject_within_retention_is_kept PASSED [ 35%]
+tests/test_ac3_erasure_request.py::test_wrong_sms_code_is_rejected_and_no_record_is_created PASSED [ 38%]
+tests/test_ac3_erasure_request.py::test_submission_without_any_code_is_rejected PASSED [ 41%]
+tests/test_ac3_erasure_request.py::test_expired_code_is_rejected PASSED  [ 44%]
+tests/test_ac3_erasure_request.py::test_code_cannot_be_reused PASSED     [ 47%]
+tests/test_ac3_erasure_request.py::test_verified_request_is_created_as_pending PASSED [ 50%]
+tests/test_ac3_erasure_request.py::test_erasure_table_stores_no_raw_mobile PASSED [ 52%]
+tests/test_ac3_erasure_request.py::test_signed_member_request_is_rejected_and_points_to_member_center PASSED [ 55%]
+tests/test_ac3_erasure_request.py::test_sms_issue_is_rate_limited_per_mobile PASSED [ 58%]
+tests/test_ac3_erasure_request.py::test_privacy_page_exposes_the_erasure_entry PASSED [ 61%]
+tests/test_ac4_purge_log.py::test_application_log_fields_equal_actual_changes PASSED [ 64%]
+tests/test_ac4_purge_log.py::test_appointment_log_fields_equal_actual_changes PASSED [ 67%]
+tests/test_ac4_purge_log.py::test_every_purged_subject_has_exactly_one_log PASSED [ 70%]
+tests/test_ac4_purge_log.py::test_attachment_field_is_only_recorded_when_an_attachment_existed PASSED [ 73%]
+tests/test_ac4_purge_log.py::test_no_log_for_subject_within_retention PASSED [ 76%]
+tests/test_ac4_purge_log.py::test_admin_approve_writes_erasure_log_and_anonymises PASSED [ 79%]
+tests/test_ac4_purge_log.py::test_admin_reject_writes_no_log_and_keeps_data PASSED [ 82%]
+tests/test_ac4_purge_log.py::test_admin_list_requires_a_valid_token PASSED [ 85%]
+tests/test_ac4_purge_log.py::test_resolving_twice_returns_conflict PASSED [ 88%]
+tests/test_ac4_purge_log.py::test_member_scope_request_cannot_be_resolved PASSED [ 91%]
+tests/test_schema_and_scheduler.py::test_two_new_privacy_tables_exist PASSED [ 94%]
+tests/test_schema_and_scheduler.py::test_purge_log_and_erasure_columns PASSED [ 97%]
+tests/test_schema_and_scheduler.py::test_scheduler_registers_one_daily_job PASSED [100%]
+
+============================= 34 passed in 35.11s =============================
+EXIT_CODE=0
